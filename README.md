@@ -1,24 +1,23 @@
-# EcgAuth — Multimodal Cancelable Biometric Authentication
+<div align="center">
 
-A research prototype for ECG + fingerprint verification using a dual-branch CNN–Transformer model, triplet-loss metric learning, user-specific random projection, and cosine-similarity matching.
+# 🫀 EcgAuth
 
-> **Research limitation — read this before interpreting the results:** The training notebook constructs 90 *synthetic multimodal identities* by deterministically pairing ECG-ID subjects with FVC fingerprint subjects. The notebook explicitly says these ECG and fingerprint samples are not necessarily from the same real individuals. Therefore, the reported metrics evaluate the constructed pair identities in this experiment; they do **not** establish real-world cross-modal identity verification on a cohort whose ECG and fingerprints were collected from the same people.
+### Multimodal Cancelable Biometric Authentication
 
-## Contents
+ECG + fingerprint verification using a dual-branch CNN–Transformer model, triplet-loss metric learning,<br>user-specific random projection and cosine-similarity matching.
 
-- [Overview](#overview)
-- [How it works](#how-it-works)
-- [Dataset construction and evaluation](#dataset-construction-and-evaluation)
-- [Repository structure](#repository-structure)
-- [Requirements](#requirements)
-- [Setup on Windows](#setup-on-windows)
-- [Prepare the model artifacts](#prepare-the-model-artifacts)
-- [Run the application](#run-the-application)
-- [Test authentication](#test-authentication)
-- [API](#api)
-- [Model artifacts and biometric data](#model-artifacts-and-biometric-data)
-- [Known limitations and items to verify](#known-limitations-and-items-to-verify)
-- [Dataset references](#dataset-references)
+![Status](https://img.shields.io/badge/status-research_prototype-orange)
+![Python](https://img.shields.io/badge/Python-3.10%20%7C%203.11-3776AB?logo=python&logoColor=white)
+![PyTorch](https://img.shields.io/badge/PyTorch-EE4C2C?logo=pytorch&logoColor=white)
+![Flask](https://img.shields.io/badge/Flask-000000?logo=flask&logoColor=white)
+![Next.js](https://img.shields.io/badge/Next.js-16-000000?logo=nextdotjs&logoColor=white)
+
+[How it works](#how-it-works) · [Results](#dataset-construction-and-evaluation) · [Setup](#setup-on-windows) · [Run](#run-the-application) · [API](#api) · [Limitations](#known-limitations-and-items-to-verify)
+
+</div>
+
+> [!IMPORTANT]
+> **Research limitation: read this before interpreting the results.** The training notebook constructs 90 *synthetic multimodal identities* by deterministically pairing ECG-ID subjects with FVC fingerprint subjects. The notebook explicitly says these ECG and fingerprint samples are not necessarily from the same real individuals. Therefore, the reported metrics evaluate the constructed pair identities in this experiment; they do **not** establish real-world cross-modal identity verification on a cohort whose ECG and fingerprints were collected from the same people.
 
 ## Overview
 
@@ -91,16 +90,17 @@ The notebook uses a user-level split (62/13/15) to avoid placing the same constr
 
 ### Saved evaluation figures
 
-![Training and validation loss](Model/output/training_curve.png)
+![Training and validation loss](docs/training_curve.png)
 
-![Verification evaluation plots](Model/output/evaluation_results.png)
+![Verification evaluation plots](docs/evaluation_results.png)
 
 ## Repository structure
 
 ```text
-EcgAuth/
+ECGAuthentication/
 ├── README.md
 ├── .gitignore
+├── docs/                             # Evaluation figures
 ├── frontend/                         # Next.js / React / TypeScript UI
 │   ├── app/
 │   │   ├── about/
@@ -112,7 +112,7 @@ EcgAuth/
 │   ├── public/
 │   ├── package.json
 │   └── pnpm-lock.yaml
-└── Model/
+└── model/
     ├── app.py                        # Flask inference API
     ├── test_cuda.py                  # CUDA diagnostic
     ├── requirements.txt              # Python / notebook dependencies
@@ -120,21 +120,18 @@ EcgAuth/
     ├── UsersPaired.txt
     ├── templates/
     │   └── index.html
-    └── output/
-        ├── training_curve.png
-        ├── evaluation_results.png
-        └── split.json
+    └── output/                       # Generated locally, not in Git
 ```
 
-The following runtime files are deliberately excluded from Git:
+The following folders are deliberately excluded from Git:
 
 ```text
-Model/output/model.pth
-Model/output/gallery.npy
-Model/output/user_keys/*.key
-Model/uploads/*
-Model/ecg-id-database-1.0.0/
-Model/archive/
+model/output/
+model/uploads/
+model/ecg-id-database-1.0.0/
+model/archive/
+Data/
+DATASET/
 ```
 
 ## Requirements
@@ -158,14 +155,14 @@ The saved notebook output records PyTorch `2.5.1+cu121` and CUDA availability. I
 Run commands from PowerShell. First clone the repository and enter it:
 
 ```powershell
-git clone https://github.com/<YOUR_GITHUB_USERNAME>/EcgAuth.git
-cd EcgAuth
+git clone https://github.com/Amogh-30/ECGAuthentication.git
+cd ECGAuthentication
 ```
 
 ### 1. Set up the Python environment
 
 ```powershell
-cd Model
+cd model
 py -3.11 -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install --upgrade pip
@@ -197,26 +194,26 @@ corepack enable
 pnpm install --frozen-lockfile
 ```
 
-If you prefer npm, `npm install` can install the dependencies from `package.json`, but pnpm is the package manager represented by the committed lockfile.
+If you prefer npm, `npm install` and `npm run dev` also work.
 
 ## Prepare the model artifacts
 
 The Flask backend loads these files immediately during startup:
 
 ```text
-Model/output/model.pth
-Model/output/gallery.npy
-Model/output/user_keys/<user_id>.key
+model/output/model.pth
+model/output/gallery.npy
+model/output/user_keys/<user_id>.key
 ```
 
 They are not stored in this public repository. If you have authorized access to the trained artifacts, place them at those exact paths. Otherwise, regenerate them by running the training and enrollment notebook.
 
 ### Dataset directory layout expected by the notebook
 
-The notebook's default relative paths expect the datasets inside `Model/`:
+The notebook's default relative paths expect the datasets inside `model/`:
 
 ```text
-Model/
+model/
 ├── ecg-id-database-1.0.0/
 │   ├── Person_01/
 │   ├── Person_02/
@@ -236,16 +233,17 @@ Obtain each dataset from its provider and follow its access, licensing, attribut
 
 ### Run the notebook
 
-Start Jupyter from the `Model` directory so the notebook's relative dataset and output paths resolve as expected:
+Start Jupyter from the `model` directory so the notebook's relative dataset and output paths resolve as expected:
 
 ```powershell
-cd Model
+cd model
 jupyter lab
 ```
 
-Open `improved_biometric_pipeline.ipynb`, verify the `ECG_ROOT`, `FP_ROOT`, and `OUTPUT_DIR` variables near the configuration cell, and run the notebook cells in order. The training and enrollment sections are expected to generate the model weights, gallery, and per-user keys under `Model/output/`.
+Open `improved_biometric_pipeline.ipynb`, verify the `ECG_ROOT`, `FP_ROOT`, and `OUTPUT_DIR` variables near the configuration cell, and run the notebook cells in order. The training and enrollment sections are expected to generate the model weights, gallery, and per-user keys under `model/output/`.
 
-**Important:** Training is not required every time the application is started. Once the artifacts have been generated locally, retain them outside Git and reuse them for local inference.
+> [!TIP]
+> Training is not required every time the application is started. Once the artifacts have been generated locally, retain them outside Git and reuse them for local inference.
 
 ## Run the application
 
@@ -254,7 +252,7 @@ The frontend and backend must run in separate terminals.
 ### Terminal 1 — Flask backend
 
 ```powershell
-cd Model
+cd model
 .\.venv\Scripts\Activate.ps1
 python app.py
 ```
@@ -264,7 +262,8 @@ The backend listens on:
 - `http://127.0.0.1:5000/`
 - Verification endpoint: `http://127.0.0.1:5000/verify`
 
-Run `python app.py` from inside `Model/`, because the current backend uses relative paths such as `./output/model.pth`.
+> [!NOTE]
+> Run `python app.py` from inside `model/`, because the current backend uses relative paths such as `./output/model.pth`.
 
 On first initialization, Torchvision may download the pretrained EfficientNet-B0 ImageNet weights if they are not already cached. Keep an internet connection available for that first initialization.
 
@@ -331,19 +330,18 @@ The following files are excluded because they are generated model outputs or bio
 - `gallery.npy`: enrolled projected biometric templates.
 - `user_keys/*.key`: per-user projection seeds/keys needed to recreate the user's projection matrix.
 - Raw `.hea` / `.dat` ECG files and fingerprint images.
-- Temporary files under `Model/uploads/`.
+- Temporary files under `model/uploads/`.
 
-The backend temporarily writes uploaded files under `Model/uploads/` and removes them in its cleanup block after processing. This is a research prototype; do not treat that behavior as a security or privacy certification.
+The backend temporarily writes uploaded files under `model/uploads/` and removes them in its cleanup block after processing. This is a research prototype; do not treat that behavior as a security or privacy certification.
 
 ## Known limitations and items to verify
 
 1. **Synthetic modality pairing:** ECG-ID and FVC subjects are paired deterministically to form synthetic identities. They are not documented as samples from the same real individuals.
-2. **Threshold mismatch in the supplied source:** the notebook reports `0.8653`, while the current `Model/app.py` sets `THRESHOLD = 0.92`. Align the runtime threshold with the threshold selected for the evaluation before comparing live decisions with the notebook metrics. Update the frontend About page and documentation to match.
+2. **Threshold mismatch in the supplied source:** the notebook reports `0.8653`, while the current `model/app.py` sets `THRESHOLD = 0.92`. Align the runtime threshold with the threshold selected for the evaluation before comparing live decisions with the notebook metrics. Update the frontend About page and documentation to match.
 3. **Frontend informational-page figures:** review the existing About page before publishing. It currently says `90 Users Tested`, a `70/30` split, and `1,800 ECG Records` / `720 Fingerprints`; these do not match the notebook's saved 62/13/15 identity split and its dataset construction. The notebook also searches FVC2000, FVC2002, and FVC2004, not only FVC2002.
-4. **Mock API file:** `frontend/api/authenticate.py` contains simulated/random-score authentication logic. The current login page calls `Model/app.py` at `http://localhost:5000/verify`; do not present the mock API as the trained-model inference backend.
-5. **Development server configuration:** `Model/app.py` starts Flask with `debug=True` and enables broad CORS. This is suitable only for local development as currently configured; harden it before any public deployment.
-6. **Model fusion implementation:** the current `app.py` defines a `fusion_gate` and computes `fused_w`, but the final projection uses `fused` rather than `fused_w`. Describe the currently executed forward pass as concatenation followed by projection unless the fusion code is corrected and retrained.
-7. **Artifacts required at startup:** `Model/app.py` loads the weights and gallery when the module starts. Without the local artifact files, the backend will fail at startup even though the source code is present.
+4. **Development server configuration:** `model/app.py` starts Flask with `debug=True` and enables broad CORS. This is suitable only for local development as currently configured; harden it before any public deployment.
+5. **Model fusion implementation:** the current `app.py` defines a `fusion_gate` and computes `fused_w`, but the final projection uses `fused` rather than `fused_w`. Describe the currently executed forward pass as concatenation followed by projection unless the fusion code is corrected and retrained.
+6. **Artifacts required at startup:** `model/app.py` loads the weights and gallery when the module starts. Without the local artifact files, the backend will fail at startup even though the source code is present.
 
 ## Dataset references
 
