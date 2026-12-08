@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Biometric Login</title>
+  <style>
+    body { font-family: monospace; max-width: 500px; margin: 60px auto; background: #0d1117; color: #e6edf3; }
+    h2   { color: #58a6ff; }
+    label{ display: block; margin-top: 14px; font-size: 13px; color: #8b949e; }
+    input, select { width: 100%; padding: 8px; margin-top: 4px; background: #161b22;
+                    border: 1px solid #30363d; color: #e6edf3; border-radius: 6px; }
+    button { margin-top: 22px; width: 100%; padding: 10px; background: #238636;
+             color: white; border: none; border-radius: 6px; font-size: 15px; cursor: pointer; }
+    button:hover { background: #2ea043; }
+    #result { margin-top: 24px; padding: 16px; border-radius: 8px; display: none; font-size: 14px; }
+    .granted { background: #0d2f1a; border: 1px solid #238636; color: #3fb950; }
+    .denied  { background: #2d1117; border: 1px solid #da3633; color: #f85149; }
+  </style>
+</head>
+<body>
+  <h2>Biometric Authentication</h2>
+  <p style="color:#8b949e; font-size:13px">ECG + Fingerprint Login</p>
+
+  <label>User ID (enrolled users: {{ enrolled_users }})</label>
+  <input type="number" id="userId" placeholder="e.g. 5">
+
+  <label>ECG Header file (.hea)</label>
+  <input type="file" id="heaFile" accept=".hea">
+
+  <label>ECG Data file (.dat)</label>
+  <input type="file" id="datFile" accept=".dat">
+
+  <label>Fingerprint image (.tif / .png / .bmp)</label>
+  <input type="file" id="fpFile" accept=".tif,.png,.bmp">
+
+  <button onclick="verify()">Authenticate</button>
+
+  <div id="result"></div>
+
+  <script>
+    async function verify() {
+      const uid    = document.getElementById('userId').value;
+      const hea    = document.getElementById('heaFile').files[0];
+      const dat    = document.getElementById('datFile').files[0];
+      const fp     = document.getElementById('fpFile').files[0];
+      const result = document.getElementById('result');
+
+      if (!uid || !hea || !dat || !fp) {
+        alert('Please fill in all fields'); return;
+      }
+
+      const form = new FormData();
+      form.append('user_id',  uid);
+      form.append('hea_file', hea);
+      form.append('dat_file', dat);
+      form.append('fp_file',  fp);
+
+      result.style.display = 'none';
+      const btn = document.querySelector('button');
+      btn.textContent = 'Verifying...';
+      btn.disabled = true;
+
+      try {
+        const res  = await fetch('/verify', { method: 'POST', body: form });
+        const data = await res.json();
+
+        if (data.error) {
+          result.className = 'denied';
+          result.innerHTML = `Error: ${data.error}`;
+        } else {
+          result.className = data.authenticated ? 'granted' : 'denied';
+          result.innerHTML = `
+            <strong>${data.message}</strong><br><br>
+            Score:     ${data.score}<br>
+            Threshold: ${data.threshold}<br>
+            Margin:    ${(data.score - data.threshold).toFixed(4)}
+          `;
+        }
+        result.style.display = 'block';
+      } catch(e) {
+        result.className = 'denied';
+        result.innerHTML = 'Server error';
+        result.style.display = 'block';
+      }
+
+      btn.textContent = 'Authenticate';
+      btn.disabled = false;
+    }
+  </script>
+</body>
+</html>

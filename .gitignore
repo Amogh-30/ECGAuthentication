@@ -1,0 +1,53 @@
+# Python environments and cache
+.venv/
+venv/
+env/
+ENV/
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+
+# Jupyter local checkpoints / transient files
+*.tmp
+
+# Model weights and generated ML artifacts
+*.pth
+*.pt
+*.ckpt
+*.onnx
+*.npy
+*.npz
+
+# Generated output, enrollment keys and biometric gallery
+model/output/
+
+# Local datasets and biometric inputs
+/DATASET/
+/Data/
+model/ecg-id-database-1.0.0/
+model/archive/
+model/datasets/
+model/uploads/
+**/*.hea
+**/*.dat
+**/*.tif
+**/*.tiff
+
+# Frontend build outputs and dependencies
+frontend/node_modules/
+frontend/.next/
+frontend/out/
+frontend/build/
+frontend/coverage/
+frontend/.vercel/
+
+# Secrets / environment files
+.env
+.env.*
+!.env.example
+
+# Logs and OS metadata
+*.log
+.DS_Store
+Thumbs.db
+desktop.ini

@@ -1,0 +1,13 @@
+# Backend and training-notebook dependencies.
+# Install torch and torchvision separately using https://pytorch.org/get-started/locally/
+
+Flask>=3.0,<4.0
+flask-cors>=4.0,<6.0
+numpy>=1.24,<2.0
+opencv-python>=4.8
+wfdb>=4.1
+matplotlib>=3.7
+pandas>=2.0
+scikit-learn>=1.3
+joblib>=1.3
+jupyterlab>=4.0,<5.0
